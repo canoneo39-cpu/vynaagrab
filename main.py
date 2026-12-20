@@ -95,7 +95,7 @@ MEDIA_DIR = BASE_DIR
 app = FastAPI(title="VynaaGrab · Authorized Download API", version="2.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if ALLOW_ALL_CORS else ["https://vinax.netlify.app"],
+        allow_origins=["https://vinax.netlify.app", "https://vynaaaaa.netlify.app"],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
