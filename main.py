@@ -95,10 +95,10 @@ MEDIA_DIR = BASE_DIR
 app = FastAPI(title="VynaaGrab · Authorized Download API", version="2.0.0")
 app.add_middleware(
     CORSMiddleware,
-        allow_origins=["https://vinax.netlify.app", "https://vynaaaaa.netlify.app"],
+    allow_origins=["https://vinax.netlify.app", "https://vynaaaaa.netlify.app"],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
     expose_headers=["Content-Disposition", "Content-Length"],
 )
 
@@ -388,3 +388,18 @@ def download(
         download_slot.release()
         log.exception("Unexpected download worker error")
         raise HTTPException(500, "Download could not be completed.")
+
+
+# Invitation-based VynaaKH membership; existing download API is unchanged.
+from membership import router as membership_router
+app.include_router(membership_router)
+
+@app.middleware("http")
+async def member_response_headers(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/license"):
+        response.headers["Cache-Control"] = "no-store, private"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+    return response

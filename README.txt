@@ -1,100 +1,109 @@
-VynaaGrab — Full-stack standalone website
-=========================================
-A separate mobile-first Khmer/English downloader. One Render Web Service
-serves the frontend and backend; no Netlify deployment, separate API URL,
-or browser API key is required. The frontend uses same-origin API requests.
+VynaaKH V7 — Invitation Keys (Render backend update)
+=====================================================
+This is a COMPLETE replacement/merge package for the existing GitHub
+canoneo39-cpu/vynaagrab repository and Render service vynaagrab. The old
+VynaaGrab site and authorized download endpoints remain present. Do NOT
+delete your existing service or any existing original media files.
 
-IMPORTANT — this is a ready-to-deploy project, not an already live service.
-YouTube downloads must be explicitly permitted by YouTube/the platform
-and the relevant rights holder. Public availability is not permission.
-Do not enable extraction for content you lack authorization to retrieve.
-No private videos, account cookies, proxies or access-control bypasses.
-A public service cannot guarantee successful extraction of every video.
+The new Netlify entry page requires an invitation key before the member
+application HTML is delivered by the Render server. No payment or separate
+YouTube-player paywall is implemented. People can still watch YouTube on
+its official site. The key is for general VynaaKH membership, not a fee
+for YouTube content. Do not sell access to YouTube content or add per-video
+gates. The original VynaaGrab root page and original download endpoints
+remain public, separately from the member app.
 
-1. CREATE A REPOSITORY (PHONE FRIENDLY)
-- Extract this ZIP. All deployment files are in the archive's root.
-- Go to https://github.com/new and create a repository (vynaagrab).
-  Private is recommended. On Android, use Chrome Desktop site if needed.
-- Upload ALL extracted files (especially main.py, index.html, icon.svg,
-  requirements.txt, Dockerfile, demo.mp4, demo.mp3) to the root, then
-  commit. Do not upload the ZIP itself to GitHub.
+1. PERSISTENT DATABASE (do this before enabling the member page)
+- Create a PostgreSQL project in https://console.neon.tech/ or use an
+  existing durable PostgreSQL service. Choose a suitable plan; free plans
+  have usage limits and no uptime promise. Render's local free disk is
+  ephemeral, and its free database may expire; do not store lifetime keys
+  only on that disk. Choose the appropriate region.
+- Click Connect in your new database console. Copy the PostgreSQL connection
+  URI (postgresql://... with SSL enabled). This contains a private password:
+  DO NOT send it to ChatGPT, put it in GitHub, or show it in screenshots.
+- In Render > vynaagrab > Environment, add these TWO environment variables:
+  LICENSE_DATABASE_URL = your actual PostgreSQL connection URI
+  LICENSE_OWNER_PASSWORD = your unique strong password (24+ characters)
+- Generate a strong password in your password manager. KEEP IT PRIVATE.
+  Save the two variables. Do not alter any unrelated environment settings.
+  Never set LICENSE_LOCAL_TEST on Render.
 
-2. DEPLOY TO RENDER
-- Go to https://dashboard.render.com and log in with GitHub.
-- New > Web Service > Git Provider > select the vynaagrab repository.
-- Name: vynaagrab (or a unique name); branch: main; Language/Runtime: Docker.
-- Root Directory: blank. Dockerfile Path: ./Dockerfile.
-- Choose the Free instance type if available; see Render limits below.
-- Health Check Path: /health.
-- Click Deploy Web Service. Docker installs Python, FFmpeg, Node and yt-dlp.
-  No separate build or start command is needed.
-- Open the assigned https://YOUR-SERVICE.onrender.com address. The website
-  appears directly. /health returns JSON and /docs shows API endpoints.
-- Scroll to "Test MP4" or "Test MP3", then "Save to phone".
-  These are original 3-second VynaaGrab sample files, NOT YouTube content.
-  This demo works without an API key or an extraction allowlist.
+2. GITHUB + RENDER
+- Extract VynaaKH_V7_Render_Update.zip.
+- On GitHub open the EXISTING canoneo39-cpu/vynaagrab repository.
+  Add file > Upload files > select ALL files FROM INSIDE the extracted
+  folder to the repository root. Existing files with identical filenames
+  should be replaced by the new versions; commit to main.
+- Includes main.py, membership.py, admin.html, member-app.html, Dockerfile,
+  requirements.txt, old VynaaGrab index.html, original demo assets and tests.
+- The new Dockerfile includes the new member templates. Wait for Render
+  Auto-Deploy or Manual Deploy > Deploy latest commit.
+- Open https://vynaagrab.onrender.com/license/health .
+  Expect {"status":"ok","membership":true}. If not, check Environment and
+  Logs (never expose secrets). Old /health intentionally still reports
+  old download API status.
+- Open https://vynaagrab.onrender.com/license/admin .
+  Enter your private OWNER PASSWORD, not a YouTube API key. The owner
+  account itself has no expiry; its admin session lasts 8 hours.
+- Create your OWN lifetime key (label "My owner device"; Lifetime). Copy
+  and save it somewhere private. Key is shown once. Generate separate
+  keys for other people, with chosen durations. Each key starts on first
+  activation, binds to one browser storage identifier, and can be revoked,
+  restored, renewed, or reset to a different browser by you.
+- Renewal of an activated key restarts duration from renewal time; an
+  unactivated one still starts on first use. Renewal and reset revoke
+  existing sessions. Lost keys cannot be revealed; create a new one.
+- Generate only keys for people who you authorize. No payment integration.
 
-3. ENABLE YOUR AUTHORIZED CONTENT (choose ONE or combine)
-A. Recommended: Original MP4/MP3 files that you have permission to distribute.
-   Use YouTube Studio's official Save to device for your own uploads.
-   For small files, name each original exactly like its 11-character
-   YouTube ID followed by .mp4 or .mp3, then put it in the GitHub repo root.
-   The Dockerfile includes these media files at build time. Do not rename
-   a file to an incorrect format; convert legally obtained sources with
-   a normal media converter first. Private repository does not make
-   files private when they are served by this public website.
-   Use a dedicated file host for larger content, not GitHub.
-B. For media on a host you control, set HOSTED_MEDIA_JSON in Render:
-   {"VIDEO_ID_01":{"mp4":"https://YOUR-HOST.example/song.mp4","mp3":"https://YOUR-HOST.example/song.mp3"}}
-   Replace the fake ID and sample URL. The server redirects to your hosted
-   file; configure that host with Content-Disposition: attachment,
-   Content-Type: video/mp4 or audio/mpeg, and CORS for this site if you want
-   the in-browser progress and saved history. Otherwise use Open download URL.
-C. Optional yt-dlp for content whose extraction is explicitly permitted:
-   Render Environment Variables:
-   AUTHORIZED_VIDEO_IDS = comma-separated approved video IDs
-   ENABLE_YTDLP = true
-   Both are required. Only allowlisted content will be processed.
-   Do not use cookies or workarounds if YouTube blocks extraction.
-   Render shared IPs, free-tier resource limits and YouTube access controls
-   may prevent extraction. If extraction fails, use A or B instead.
+3. NETLIFY (ONLY AFTER backend and Owner login work)
+- Extract VynaaKH_V7_Netlify.zip.
+- Deploy the ENTIRE folder to your CURRENT VynaaKH site,
+  https://vynaaaaa.netlify.app (or vinax.netlify.app if you also update
+  that old site). The included Render CORS supports these two origins.
+- Netlify's ZIP does NOT contain the private member app HTML; frontend
+  retrieves it from the protected /license/app endpoint after activation.
+  Reload online and reopen installed app to install V7 app shell.
+- Enter the lifetime key from Step 2. Existing YouTube API key, saves,
+  local media and other preferences are preserved on the same origin
+  when browser storage is intact.
+- Settings > Membership shows expiry and Sign out. Admin link opens the
+  Render admin. An old deployment or a different, unupdated website
+  will not be protected by V7; don't share old deploy URLs.
 
-Optional YOUTUBE_API_KEY (server-side only): enables official title, channel
-and duration metadata for configured sources. Without it, preview shows the
-video ID, thumbnail and available formats. Restrict the key to YouTube Data
-API v3; don't share secrets in GitHub or your frontend.
+4. OFFLINE AND SECURITY
+- New activation and first entry require internet. Online key validity
+  is verified server-side at entry and every minute during use. Offline
+  continuation is permitted only after a successful online verification,
+  for at most 24 hours or until key expiry (whichever is sooner), using
+  the device's clock. A revoked key on a disconnected device cannot be
+  revoked immediately; it is enforced at the next online verification
+  or lease end. After the lease ends, the app requires online validation.
+- Original local media, MP4/MP3 offline export, Next/autoplay default 5
+  seconds and settings remain. YouTube streaming still requires internet;
+  no unauthorized downloading or playback bypass is provided. An already
+  exported file or previously delivered app code cannot be remotely erased
+  or made tamper-proof. Client-side offline expiry is not DRM.
+- Key and session tokens are hashed in the server database. Owner password
+  is only in Render's environment, not the repository. Owner session token
+  is in the admin page memory; member session token is stored on that
+  browser to keep it signed in (rolling 30-day server session, capped at
+  license expiry). Same member key can re-activate after session timeout.
+  One browser binding can be reset by Owner, but is not a hardware ID and
+  cannot prevent a technical user duplicating browser storage.
+- Never expose a database connection string or Owner password. Use a strong
+  unique password and backups. Rate-limit is single-process/in-memory,
+  intended for small invite-only use. Lifetime means no configured expiry,
+  not a promise of perpetual hosting, database availability or backup.
+- Existing V6 download integration is unchanged. It remains intended for
+  authorized original or hosted media; the keys do NOT make previously
+  blocked YouTube extraction work.
 
-4. USE THE SITE
-- Paste a YouTube link or video ID and Check link.
-- Choose MP4/MP3, confirm you have permission, click Download.
-- Watch progress, then Save to phone or Preview. Saved media appears in
-  My files (local IndexedDB), provided browser storage is available.
-- Cancel, delete and export are available. Local history does not sync
-  between devices and may be cleared by the browser. Keep a separate copy.
-- Browser-saving limit: 100 MB; backend extraction default 75 MB, 15
-  minutes, 90-second preparation timeout, one worker at a time.
-- The website itself is served by the backend; it needs an internet
-  connection. Files exported to your phone can play offline.
-
-The website uses same-origin requests with built-in server. For existing
-VynaaKH integration only, you can paste the assigned Render URL plus /download
-into that app (the POST API remains compatible, and its origin is allowed).
-
-Render Free instances have usage limits, can spin down when idle, and their
-filesystem is ephemeral. Assets bundled into the Docker image are redeployed
-from the Git repo. This is a hobby/demo implementation, not a production
-public high-traffic or private file service. Add real authentication,
-persistent object storage, rate limits and a paid service if needed.
-
-LOCAL TEST (optional):
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000
-Open http://127.0.0.1:8000
-pip install httpx
-python -m unittest -v test_api
-
-Tests verify API contract and real original demo bytes/attachments, validation,
-allowed sources, hosted redirect, local originals and temporary file cleanup.
-No live YouTube extraction or Render build/deployment has been verified.
+5. VERIFIED LOCALLY
+- FastAPI integration against SQLite (explicit local test only): protected
+  member HTML, owner auth, create timed/lifetime, activation, other browser
+  rejection, renew, revoke/restore/reset, expiry, hashed keys, CORS.
+- JavaScript syntax and package checks. Not yet deployed, not tested against
+  production PostgreSQL, Android/iOS or real Netlify browser navigation.
+- For developers: pip install -r requirements.txt; pip install httpx;
+  python -m unittest -v test_membership. Do not use SQLite in production.

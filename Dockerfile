@@ -7,7 +7,7 @@ COPY --from=node_runtime /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY main.py index.html icon.svg ./
+COPY main.py membership.py admin.html member-app.html index.html icon.svg ./
 COPY *.mp4 *.mp3 ./
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
