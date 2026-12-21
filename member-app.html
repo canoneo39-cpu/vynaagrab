@@ -73,12 +73,33 @@ progress::-webkit-progress-bar{background:var(--raised);border-radius:12px}progr
 .offline-tag{color:var(--mint);font-weight:600;font-size:12px}
 .offline-shortcut{margin:12px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid #38534e;border-radius:15px;background:var(--surface)}
 .offline-shortcut button{flex:none}
+
+/* V8: personal appearance is stored locally; the video cards stay unchanged. */
+body{isolation:isolate;min-height:100dvh}
+#appWallpaper{position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat}
+#appWallpaper::after{content:"";position:absolute;inset:0;background:rgba(16,21,29,var(--wall-dim,.65))}
+body.has-wallpaper .video-card .details{background:#10151d88;border-radius:12px;padding:8px}
+.brand .mark.custom-mark{transform:none;overflow:hidden;background:#17232b}
+.custom-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.appearance-preview{position:relative;display:flex;align-items:center;gap:13px;min-height:136px;padding:18px;border:1px solid var(--line);border-radius:17px;background:#141d29 center/cover;overflow:hidden;isolation:isolate;margin:12px 0}
+.appearance-preview::before{content:"";position:absolute;inset:0;background:rgba(16,21,29,var(--wall-dim,.65));z-index:-1}
+.appearance-preview img{width:60px;height:60px;border-radius:18px;object-fit:cover;background:var(--mint)}
+.appearance-controls{display:grid;gap:13px}
+.appearance-control{padding-top:12px;border-top:1px solid var(--line)}
+.appearance-control h3{margin-bottom:5px}
+.appearance-control .actions{margin:8px 0}
+#wallDim{width:100%;accent-color:var(--mint)}
+.appearance-control .file{cursor:pointer}
+#appearanceStatus{min-height:1.5em;color:var(--mint)}
+#backgroundPlayHelp{border-color:#45685f}
+.player-toolbar #audioMode{border-color:#477e71;color:var(--mint)}
 </style>
 </head>
 <body>
+<div id="appWallpaper" aria-hidden="true" hidden></div>
 <header>
  <div class="topbar wrap">
-  <button class="brand" data-nav="home" aria-label="VynaaKH Home"><span class="mark" data-icon="wave"></span><span><strong>VynaaKH</strong><small>តន្ត្រី & វីដេអូ</small></span></button>
+  <button class="brand" data-nav="home" aria-label="VynaaKH Home"><span class="mark" id="brandMark" data-icon="wave"></span><span><strong>VynaaKH</strong><small>តន្ត្រី & វីដេអូ</small></span></button>
   <button class="icon" data-nav="search" aria-label="Search" data-icon="search"></button>
   <button class="icon" data-nav="settings" aria-label="Settings" data-icon="settings"></button>
  </div>
@@ -122,14 +143,23 @@ progress::-webkit-progress-bar{background:var(--raised);border-radius:12px}progr
  </section>
  <section id="settings" class="page settings" hidden>
   <h1>ការកំណត់ · Settings</h1>
+  <div class="panel" id="appearancePanel">
+   <h2>រូបរាងកម្មវិធី · Appearance</h2>
+   <div class="appearance-preview" id="appearancePreview"><img id="brandPreview" src="icon-192.png" alt="រូបតំណាង"><div><strong>VynaaKH</strong><p>តន្ត្រី &amp; វីដេអូ</p></div></div>
+   <div class="appearance-controls">
+    <div class="appearance-control"><h3>រូបផ្ទៃខាងក្រោយ</h3><p>ជ្រើសរូបពីទូរសព្ទ ដើម្បីដាក់នៅពីក្រោយផ្ទាំងកម្មវិធីទាំងមូល។</p><div class="actions"><label class="primary file"><span data-icon="upload"></span> ជ្រើសរូបផ្ទៃក្រោយ<input id="wallFile" type="file" accept="image/*"></label><button class="secondary" id="resetWall">ដាក់ដូចដើម</button></div><label class="label" for="wallDim">កម្រិតងងឹត <output id="wallDimValue">65%</output></label><input type="range" id="wallDim" min="35" max="90" step="5" value="65"></div>
+    <div class="appearance-control"><h3>រូបតំណាងកម្មវិធី</h3><p>ផ្លាស់ប្ដូររូប Logo ក្នុង VynaaKH និងរូបតំណាងផ្ទាំង Browser។</p><div class="actions"><label class="primary file"><span data-icon="upload"></span> ជ្រើសរូប Logo<input id="brandFile" type="file" accept="image/*"></label><button class="secondary" id="resetBrand">ដាក់ដូចដើម</button></div><div class="actions" id="iconExports" hidden><button class="secondary" id="exportIcon192">PNG 192</button><button class="secondary" id="exportIcon512">PNG 512</button><button class="secondary" id="exportMaskable">PNG Maskable</button></div><p class="media-note">រូបតំណាងនៅលើ Home Screen របស់អេបដែលបានដំឡើងរួច មិនផ្លាស់ប្ដូរភ្លាមទេ។ សម្រាប់អ្នកគ្រប់គ្រង៖ អាចទាញយក PNG ទាំងបី ហើយជំនួស icon files នៅ Netlify រួចដំឡើងអេបឡើងវិញ។</p></div>
+   </div><p class="media-note">រូបដែលជ្រើសត្រូវបានរក្សាទុកក្នុងឧបករណ៍នេះ មិនផ្ញើទៅ Server ទេ។</p><p id="appearanceStatus" role="status" aria-live="polite"></p>
+  </div>
+  <div class="panel" id="backgroundPlayHelp"><h2>ស្តាប់នៅផ្ទៃក្រោយ</h2><p>សម្រាប់ MP4/MP3 ដែលអ្នកមានសិទ្ធិ និងបាន Import ឬរក្សាទុកក្នុង Downloads៖ ចាក់ឯកសារ រួចចុច «ស្តាប់សំឡេង»។ បន្ទាប់មកអាចប្តូរទៅកម្មវិធីផ្សេង ឬចាក់សោអេក្រង់ ប្រសិនបើទូរសព្ទអនុញ្ញាត។</p><div class="actions"><button class="primary" data-nav="downloads"><span data-icon="headphones"></span> បើកឯកសារ Offline</button><button class="secondary" id="jumpPlayback">កំណត់ការចាក់សំឡេង</button></div><p class="media-note">មិនគាំទ្រការចាក់ YouTube នៅផ្ទៃក្រោយ។ កុំបិទកម្មវិធីទាំងស្រុង ឬ Force stop។</p></div>
   <div class="panel"><h2>Membership · សមាជិក</h2><p id="memberStatus" role="status">Checking…</p><div class="actions"><button class="secondary" id="memberLogout">Sign out · ចាកចេញ</button><a class="secondary" href="https://vynaagrab.onrender.com/license/admin" target="_blank" rel="noopener">Owner Admin</a></div><p class="media-note">សិទ្ធិ Offline អតិបរមា 24 ម៉ោងចាប់ពីការផ្ទៀងផ្ទាត់ចុងក្រោយ និងមិនលើសថ្ងៃផុតកំណត់ Key។</p></div>
   <div class="panel"><h2>YouTube Data API v3</h2><p>Enter your own browser-restricted API key. It stays in localStorage on this device and is sent to Google when you search.</p><label for="keyInput" class="label">API key</label><input class="field" id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key"><div class="actions"><button id="saveKey" class="primary">Save API key</button><button id="clearKey" class="secondary danger">Remove key</button><button id="showKey" class="secondary">Show</button></div><p id="keyStatus" role="status"></p><a class="link" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Enable YouTube Data API v3</a><p>Restrict the key to YouTube Data API v3 and your Netlify domain (HTTP referrers). A browser-stored key is visible to the person using that browser; do not use a private server key.</p></div>
   <div class="panel"><h2>Download integration</h2><p>ភ្ជាប់ VynaaKH Backend API ដែលអ្នកបាន Deploy លើ Render។ វាផ្តល់ MP4/MP3 សម្រាប់វីដេអូដែលមានសិទ្ធិទាញយក។</p><label class="label" for="endpoint">HTTPS endpoint</label><input id="endpoint" class="field" type="url" placeholder="https://YOUR-SERVICE.onrender.com/download"><div class="actions"><button id="saveEndpoint" class="primary">Save endpoint</button><button id="testEndpoint" class="secondary">Test connection</button></div><p id="endpointStatus" role="status"></p><p>API របស់អ្នកត្រូវអនុញ្ញាត CORS សម្រាប់ vinax.netlify.app។ គ្មាន URL ពិតប្រាកដរហូតទាល់តែអ្នក Deploy Backend រួច។</p></div>
-  <div class="panel"><h2>Playback · ការចាក់បទ</h2><div class="playback-options">
+  <div class="panel" id="playbackSettings"><h2>Playback · ការចាក់បទ</h2><div class="playback-options">
   <label class="row"><input type="checkbox" id="autoEnabled" checked> Autoplay បទបន្ទាប់ដោយស្វ័យប្រវត្តិ</label>
   <label class="label" for="autoDelay">ពេលរាប់ថយក្រោយ · Countdown</label><select id="autoDelay"><option value="3">3 វិនាទី</option><option value="5" selected>5 វិនាទី</option><option value="10">10 វិនាទី</option><option value="15">15 វិនាទី</option></select>
   <label class="label" for="endMode">ពេលបទចប់</label><select id="endMode"><option value="next">ចាក់បទបន្ទាប់ · Next</option><option value="repeat">ចាក់បទដដែលម្ដងទៀត · Repeat one</option><option value="loop">ចាក់បន្តជុំវិញបញ្ជី · Loop queue</option></select>
-  <label class="row"><input type="checkbox" id="preferAudio"> Audio mode សម្រាប់វីដេអូ Offline</label>
+  <label class="row"><input type="checkbox" id="preferAudio"> បើកស្តាប់សំឡេងជាមុនសម្រាប់វីដេអូ Offline</label>
   <p class="media-note">Background Audio និង PiP សម្រាប់ឯកសារ MP4/MP3 ដែលបានរក្សាទុកប៉ុណ្ណោះ។ Browser និងប្រព័ន្ធទូរសព្ទជាអ្នកកំណត់ថាតើចាក់បានពេលចាក់សោអេក្រង់ឬចេញពីកម្មវិធី។ វីដេអូ YouTube ត្រូវការកម្មវិធីដែលមើលឃើញ និងគោរពលក្ខខណ្ឌ YouTube។</p>
   </div></div>
   <div class="panel"><h2>រូបភាព · Cover image</h2><p>Personalize your VynaaKH home cover. Stored on this device.</p><div class="actions"><label class="secondary file">Choose image<input id="coverFile" type="file" accept="image/*"></label><button id="resetCover" class="secondary">Reset cover</button></div></div>
@@ -242,7 +272,7 @@ function syncPlaybackOptions(){
  const isAudio=(activeVideo?.type||activeVideo?.blob?.type||'').startsWith('audio/');
  const video=nativeMedia?.tagName==='VIDEO';
  $('audioMode').hidden=!local||isAudio;$('audioMode').setAttribute('aria-pressed',String(local&&!video));
- $('audioModeLabel').textContent=local&&!video?'Video mode':'Audio mode';
+ $('audioModeLabel').textContent=local&&!video?'មើលវីដេអូ':'ស្តាប់សំឡេង';
  $('pictureInPicture').hidden=!local||!video||!(document.pictureInPictureEnabled&&nativeMedia?.requestPictureInPicture||typeof nativeMedia?.webkitSetPresentationMode==='function');
 }
 function updateDock(){
@@ -298,7 +328,7 @@ function clearMediaSession(){
 function updatePosition(media){try{if(media===nativeMedia&&navigator.mediaSession&&Number.isFinite(media.duration)&&media.duration>0){navigator.mediaSession.setPositionState({duration:media.duration,playbackRate:media.playbackRate||1,position:Math.max(0,Math.min(media.currentTime,media.duration))})}}catch{}}
 function configureMediaSession(v,media){
  const session=navigator.mediaSession;if(!session)return;
- try{if('MediaMetadata' in window)session.metadata=new MediaMetadata({title:v.title,artist:'VynaaKH · Offline',album:'My local library',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]})}catch{}
+ try{if('MediaMetadata' in window)session.metadata=new MediaMetadata({title:v.title,artist:'VynaaKH · Offline',album:'My local library',artwork:[{src:storage.read('customBrand','')||new URL('icon-512.png',location.href).href,sizes:storage.read('customBrand','')?'384x384':'512x512',type:storage.read('customBrand','').startsWith('data:image/jpeg')?'image/jpeg':storage.read('customBrand','').startsWith('data:image/webp')?'image/webp':'image/png'}]})}catch{}
  const handlers={play:()=>{cancelNext();tryPlayNative(media)},pause:()=>{cancelNext();media.pause()},stop:()=>{cancelNext();media.pause();media.currentTime=0},previoustrack:()=>skipTrack(-1),nexttrack:()=>skipTrack(1),seekbackward:d=>{media.currentTime=Math.max(0,media.currentTime-(d.seekOffset||10))},seekforward:d=>{media.currentTime=Math.min(Number.isFinite(media.duration)?media.duration:media.currentTime+10,media.currentTime+(d.seekOffset||10))},seekto:d=>{if(Number.isFinite(d.seekTime))media.currentTime=d.seekTime}};
  for(const [action,fn] of Object.entries(handlers))try{session.setActionHandler(action,d=>{if(nativeMedia===media)fn(d||{})})}catch{}
  setSessionState(media.paused?'paused':'playing');
@@ -325,7 +355,7 @@ function mountNative(v,position=0,playNow=true){
  media.onloadedmetadata=()=>{if(media!==nativeMedia)return;if(position>0&&Number.isFinite(media.duration))try{media.currentTime=Math.min(position,Math.max(0,media.duration-.05))}catch{}updatePosition(media);syncPlaybackOptions()};
  media.onerror=()=>{if(media===nativeMedia){$('resumePlayback').hidden=false;showPlaybackNotice('This local format may not be supported. Try MP4 or MP3.')}};
  media.src=localURL;if(oldURL)URL.revokeObjectURL(oldURL);configureMediaSession(v,media);
- if(playNow)tryPlayNative(media);else showPlaybackNotice(audio?'Audio mode enabled. Tap Play when ready.':'Video mode enabled.');
+ if(playNow){tryPlayNative(media);if(audio)showPlaybackNotice('ស្តាប់សំឡេង · ចាក់នៅផ្ទៃក្រោយប្រសិនបើឧបករណ៍អនុញ្ញាត។')}else showPlaybackNotice(audio?'បានបើករបៀបស្តាប់សំឡេង។ ចុច Play ដើម្បីចាប់ផ្ដើម។':'បានបើករបៀបមើលវីដេអូ។');
  syncPlaybackOptions();
 }
 function switchAudioMode(on){
@@ -333,7 +363,7 @@ function switchAudioMode(on){
  cancelNext();const position=media.currentTime||0,wasPlaying=!media.paused&&!media.ended;
  preferAudio=!!on;storage.write('preferAudio',preferAudio);
  mountNative(v,position,wasPlaying);syncPlaybackOptions();
- if(preferAudio)showPlaybackNotice('Audio mode · Lock screen playback depends on Safari/Chrome and your device.');
+ if(preferAudio)showPlaybackNotice('របៀបស្តាប់សំឡេង · អាចប្ដូរទៅកម្មវិធីផ្សេង ឬចាក់សោអេក្រង់ ប្រសិនបើឧបករណ៍អនុញ្ញាត។');
 }
 $('audioMode').onclick=()=>switchAudioMode(nativeMedia?.tagName==='VIDEO');
 $('pictureInPicture').onclick=async()=>{
@@ -599,6 +629,58 @@ $('testEndpoint').onclick=async()=>{
  }catch(e){$('endpointStatus').textContent='Connection failed. Check deployed service URL, CORS and Render logs.'}
  finally{clearTimeout(timeout);$('testEndpoint').disabled=false}
 };
+// Use bounded, decoded raster images rather than arbitrary data URLs or SVGs.
+let wallImage=storage.read('wallImage',''),brandImage=storage.read('customBrand','');
+let wallDim=Math.max(35,Math.min(90,Number(storage.read('wallDim',65))||65));
+function renderAppearance(){
+ const wall=$('appWallpaper'),preview=$('appearancePreview'),mark=$('brandMark');
+ wall.hidden=!wallImage;document.body.classList.toggle('has-wallpaper',!!wallImage);
+ document.body.style.setProperty('--wall-dim',wallDim/100);
+ wall.style.backgroundImage=wallImage?'url("'+wallImage+'")':'';
+ preview.style.backgroundImage=wallImage?'url("'+wallImage+'")':'';
+ $('wallDim').value=wallDim;$('wallDimValue').textContent=wallDim+'%';
+ mark.classList.toggle('custom-mark',!!brandImage);
+ if(brandImage){const img=el('img');img.alt='';img.src=brandImage;mark.replaceChildren(img)}
+ else mark.innerHTML=icon('wave');
+ $('brandPreview').src=brandImage||'icon-192.png';
+ document.querySelector('link[rel="icon"]').href=brandImage||'icon-192.png';
+ $('iconExports').hidden=!brandImage;
+ if(activeVideo?.local&&nativeMedia)configureMediaSession(activeVideo,nativeMedia);
+}
+function loadRaster(source){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Invalid image'));img.src=source})}
+async function resizeRaster(file,kind){
+ if(!file.type.startsWith('image/')||file.type==='image/svg+xml'||file.size>25*1024*1024)throw Error('សូមជ្រើស JPG, PNG ឬ WebP ក្រោម 25 MB។');
+ const url=URL.createObjectURL(file);
+ try{
+  const im=await loadRaster(url),c=el('canvas');
+  if(kind==='brand'){c.width=c.height=384;const n=Math.min(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,384,384)}
+  else{const scale=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));c.getContext('2d').drawImage(im,0,0,c.width,c.height)}
+  let data=c.toDataURL('image/webp',.84);
+  if(data.length>800000)data=c.toDataURL('image/jpeg',.65);
+  if(data.length>1000000)throw Error('រូបធំពេក សូមជ្រើសរូបតូចជាងនេះ។');
+  return data;
+ }finally{URL.revokeObjectURL(url)}
+}
+function appearanceStatus(msg){$('appearanceStatus').textContent=msg;toast(msg)}
+function bindImage(input,kind){
+ $(input).onchange=async e=>{const file=e.target.files[0];if(!file)return;const field=e.target;field.disabled=true;
+ try{const data=await resizeRaster(file,kind);if(!storage.write(kind==='brand'?'customBrand':'wallImage',data))throw Error('មិនអាចរក្សាទុករូបបាន។');
+  if(kind==='brand')brandImage=data;else wallImage=data;renderAppearance();appearanceStatus('បានផ្លាស់ប្ដូររូបភាពរួចរាល់។');
+ }catch(err){appearanceStatus(err.message==='Invalid image'?'មិនអាចបើករូបនេះ។ សូមជ្រើស JPG ឬ PNG។':err.message)}finally{field.value='';field.disabled=false}};
+}
+bindImage('wallFile','wall');bindImage('brandFile','brand');
+$('resetWall').onclick=()=>{if(storage.write('wallImage','')){wallImage='';renderAppearance();appearanceStatus('បានដាក់ផ្ទៃក្រោយដូចដើម។')}};
+$('resetBrand').onclick=()=>{if(storage.write('customBrand','')){brandImage='';renderAppearance();appearanceStatus('បានដាក់ Logo ដូចដើម។')}};
+$('wallDim').oninput=e=>{wallDim=Number(e.target.value);document.body.style.setProperty('--wall-dim',wallDim/100);$('wallDimValue').textContent=wallDim+'%'};
+$('wallDim').onchange=()=>storage.write('wallDim',wallDim);
+$('jumpPlayback').onclick=()=>$('playbackSettings').scrollIntoView({behavior:'smooth',block:'center'});
+async function exportBrand(size,maskable=false){
+ if(!brandImage)return;
+ try{const im=await loadRaster(brandImage),c=el('canvas');c.width=c.height=size;const ctx=c.getContext('2d');ctx.fillStyle='#10151d';ctx.fillRect(0,0,size,size);
+  const pad=maskable?Math.round(size*.22):0;ctx.drawImage(im,pad,pad,size-2*pad,size-2*pad);const a=el('a');a.download=maskable?'icon-maskable.png':'icon-'+size+'.png';a.href=c.toDataURL('image/png');a.click();
+ }catch{appearanceStatus('មិនអាចបង្កើត PNG បាន។')}
+}
+$('exportIcon192').onclick=()=>exportBrand(192);$('exportIcon512').onclick=()=>exportBrand(512);$('exportMaskable').onclick=()=>exportBrand(512,true);
 function cover(s){$('intro').style.backgroundImage=s?'linear-gradient(90deg,#14272bee,#15252d88),url("'+s+'")':''}
 $('coverFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp|gif|avif)$/.test(f.type)||f.size>2*1024*1024){toast('Choose a JPG, PNG, GIF, AVIF or WebP under 2 MB.');return}const reader=new FileReader();reader.onload=()=>{if(storage.write('cover',reader.result)){cover(reader.result);toast('Cover updated')}};reader.readAsDataURL(f)};
 $('resetCover').onclick=()=>{if(storage.write('cover',''))cover('')};
@@ -621,7 +703,7 @@ async function verifyShell(){
  if(!('serviceWorker' in navigator)||!window.isSecureContext){$('shellStatus').textContent='Browser មិនគាំទ្រ Offline app shell។';return}
  try{await navigator.serviceWorker.ready;const hit=await caches.match(new URL('index.html',location.href),{cacheName:'vynaa-app-shell-v7-access'});$('shellStatus').textContent=hit?'Offline ready · អាចបើកកម្មវិធីដោយគ្មានអ៊ីនធឺណិត':'សូម Refresh ម្ដងទៀត ដើម្បីរៀបចំ Offline។'}catch{$('shellStatus').textContent='Offline setup failed · សូម Refresh'}
 }
-window.VynaaMembership?.monitor();cover(storage.read('cover',''));renderChips();navigate(navigator.onLine?'home':'downloads');online();renderLocal();verifyShell();navigator.serviceWorker?.addEventListener('controllerchange',verifyShell);if(navigator.onLine)loadHome();
+window.VynaaMembership?.monitor();renderAppearance();cover(storage.read('cover',''));renderChips();navigate(navigator.onLine?'home':'downloads');online();renderLocal();verifyShell();navigator.serviceWorker?.addEventListener('controllerchange',verifyShell);if(navigator.onLine)loadHome();
 </script>
 </body>
 </html>
